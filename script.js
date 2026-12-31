@@ -5,10 +5,10 @@ m.addEventListener('click',function(e){if(e.target.tagName==='A'){m.classList.re
 if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
 var $=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
 var pr=document.createElement('div');pr.className='prog';document.body.appendChild(pr);
-$('h1,h2').forEach(function(h){var t=h.textContent.trim();h.setAttribute('aria-label',t);h.innerHTML=t.split(/\s+/).map(function(w,i){return '<span class="w" aria-hidden="true"><i style="--i:'+i+'">'+w+'</i></span>'}).join(' ')});
+$('h1,h2').forEach(function(h){var n=0,d=document.createElement('div'),lines=h.innerHTML.split(/<br[^>]*>/).map(function(x){d.innerHTML=x;return d.textContent.trim()});h.setAttribute('aria-label',lines.join(' '));h.innerHTML=lines.map(function(l){return l.split(/\s+/).map(function(w){return '<span class="w" aria-hidden="true"><i style="--i:'+(n++)+'">'+w+'</i></span>'}).join(' ')}).join('<br>')});
 function count(b){var s=b.textContent.trim();if(!/^\d+$/.test(s))return;var n=+s,p=s.length,t0=performance.now();(function f(t){var k=Math.min((t-t0)/1500,1);b.textContent=String(Math.round(n*(1-Math.pow(1-k,3)))).padStart(p,'0');if(k<1)requestAnimationFrame(f)})(t0)}
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;e.target.classList.add('in');io.unobserve(e.target);if(e.target.matches('.band .wrap>div'))count(e.target.querySelector('b'))})},{threshold:.15});
-$('.card,.hs,.pt,.pov,.art,.lead,.acts,.proof,details,.btn.lime,.band .wrap>div,.orbit').forEach(function(el,i){el.classList.add('rv');el.style.setProperty('--d',((i%4)*.09)+'s');io.observe(el)});
+$('.card,.hs,.pt,.pov,.art,.lead,.acts,.aud,details,.btn.lime,.band .wrap>div,.orbit').forEach(function(el,i){el.classList.add('rv');el.style.setProperty('--d',((i%4)*.09)+'s');io.observe(el)});
 $('h1,h2').forEach(function(h){io.observe(h)});
 var art=$('.art')[0],sp=document.createElement('div');sp.className='spin';sp.innerHTML='<i class="r r1"><s></s></i><i class="r r2"><s></s></i><i class="r r3"><s></s></i>';art.insertBefore(sp,$('.core')[0]);
 art.addEventListener('pointermove',function(e){var r=art.getBoundingClientRect();art.style.setProperty('--mx',((e.clientX-r.left)/r.width-.5).toFixed(3));art.style.setProperty('--my',((e.clientY-r.top)/r.height-.5).toFixed(3))});
