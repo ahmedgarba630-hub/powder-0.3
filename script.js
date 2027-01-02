@@ -1,6 +1,25 @@
 var b=document.querySelector('.burger'),m=document.getElementById('menu');
 b.addEventListener('click',function(){var o=m.classList.toggle('open');b.setAttribute('aria-expanded',o)});
-m.addEventListener('click',function(e){if(e.target.tagName==='A'){m.classList.remove('open');b.setAttribute('aria-expanded',false)}});
+function closeMenu(){m.classList.remove('open');b.setAttribute('aria-expanded',false);dds.forEach(function(d){d.set(false)})}
+m.addEventListener('click',function(e){if(e.target.closest('a'))closeMenu()});
+
+/* navigation dropdowns: click or tap everywhere, plus hover with a mouse on desktop */
+var dds=Array.prototype.map.call(document.querySelectorAll('.dd'),function(el){
+var btn=el.querySelector('.dd-btn'),hover=!!el.closest('.links'),t,pinned=false;
+var d={el:el,btn:btn,set:function(o){clearTimeout(t);if(!o)pinned=false;el.classList.toggle('open',o);btn.setAttribute('aria-expanded',o)}};
+btn.addEventListener('click',function(){var o=el.classList.contains('open');
+if(o&&(pinned||!hover))d.set(false);else{if(hover)dds.forEach(function(x){if(x!==d&&x.el.closest('.links'))x.set(false)});d.set(true);pinned=true}});
+if(hover){el.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse'){dds.forEach(function(x){if(x!==d)x.set(false)});d.set(true)}});
+el.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse'&&!pinned)t=setTimeout(function(){d.set(false)},150)})}
+el.addEventListener('focusout',function(e){if(hover&&e.relatedTarget&&!el.contains(e.relatedTarget))d.set(false)});
+el.addEventListener('click',function(e){if(e.target.closest('a'))d.set(false)});
+return d});
+document.addEventListener('click',function(e){dds.forEach(function(d){if(!d.el.contains(e.target)&&d.el.closest('.links'))d.set(false)})});
+document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;
+var open=dds.filter(function(d){return d.el.classList.contains('open')});
+if(open.length)open.forEach(function(d){var had=d.el.contains(document.activeElement);d.set(false);if(had)d.btn.focus()});
+else if(m.classList.contains('open')){closeMenu();b.focus()}});
+
 (function(){
 if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
 var $=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
@@ -10,6 +29,7 @@ function count(b){var s=b.textContent.trim();if(!/^\d+$/.test(s))return;var n=+s
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;e.target.classList.add('in');io.unobserve(e.target);if(e.target.matches('.band .wrap>div'))count(e.target.querySelector('b'))})},{threshold:.15});
 $('.card,.hs,.pt,.pov,.art,.lead,.acts,.aud,details,.btn.lime,.band .wrap>div,.orbit').forEach(function(el,i){el.classList.add('rv');el.style.setProperty('--d',((i%4)*.09)+'s');io.observe(el)});
 $('h1,h2').forEach(function(h){io.observe(h)});
+if(!$('.art')[0])return; /* the rest is home page only */
 var art=$('.art')[0],sp=document.createElement('div');sp.className='spin';sp.innerHTML='<i class="r r1"><s></s></i><i class="r r2"><s></s></i><i class="r r3"><s></s></i>';art.insertBefore(sp,$('.core')[0]);
 art.addEventListener('pointermove',function(e){var r=art.getBoundingClientRect();art.style.setProperty('--mx',((e.clientX-r.left)/r.width-.5).toFixed(3));art.style.setProperty('--my',((e.clientY-r.top)/r.height-.5).toFixed(3))});
 var lg=$('.logos')[0];lg.innerHTML=lg.innerHTML+lg.innerHTML+lg.innerHTML;lg.classList.add('marq');
@@ -35,9 +55,9 @@ if(document.readyState==='complete')go();else addEventListener('load',go);
 
 /* smooth inertia scrolling (Lenis) + eased anchor jumps */
 (function(){
-if(matchMedia('(prefers-reduced-motion:reduce)').matches||!window.Lenis)return;
-var l=new Lenis({lerp:.09,smoothWheel:true});
-function raf(t){l.raf(t);requestAnimationFrame(raf)}requestAnimationFrame(raf);
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+var l=window.Lenis&&new Lenis({lerp:.09,smoothWheel:true});
+if(l)requestAnimationFrame(function raf(t){l.raf(t);requestAnimationFrame(raf)});
 document.querySelectorAll('a[href^="#"]').forEach(function(a){a.addEventListener('click',function(e){
-var id=a.getAttribute('href');if(id.length>1){var t=document.querySelector(id);if(t){e.preventDefault();l.scrollTo(t,{offset:-70,duration:1.4})}}})});
+var id=a.getAttribute('href');if(id.length>1){var t=document.querySelector(id);if(t){e.preventDefault();setTimeout(function(){var y=0,n=t;while(n){y+=n.offsetTop;n=n.offsetParent}l?l.scrollTo(y-80,{duration:1.4}):scrollTo({top:y-80,behavior:'smooth'})},0)}}})});
 })();
